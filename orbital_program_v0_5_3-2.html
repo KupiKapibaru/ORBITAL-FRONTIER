@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ORBITAL FRONTIER 0.5.3 — Облачные сохранения</title>
+<style>
+:root{--bg:#070c14;--panel:#101a28;--panel2:#142235;--line:#26384d;--text:#e8f0fa;--muted:#91a4ba;--cyan:#62d5e8;--blue:#6c9cff;--green:#73d6a0;--amber:#f3c878;--red:#f08080}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -20%,#19314b 0,transparent 45%),var(--bg);color:var(--text);font:14px/1.45 Inter,Segoe UI,Arial,sans-serif}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 24px;background:#09111ddd;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.brand{font-weight:800;letter-spacing:3px;font-size:19px}.brand span{color:var(--cyan)}.subbrand{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:2px}
+.topstats{display:flex;gap:22px;align-items:center}.stat b{display:block;font-size:15px}.stat small{color:var(--muted);font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.layout{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 68px)}aside{border-right:1px solid var(--line);padding:20px 12px;background:#0a121e}.navlabel{color:#657d98;font-size:10px;letter-spacing:1.6px;padding:8px 12px}.nav button{width:100%;border:0;background:transparent;color:#9eb0c4;padding:12px;border-radius:8px;text-align:left;cursor:pointer;margin:2px 0;font:inherit}.nav button:hover,.nav button.active{background:#1b2c40;color:#fff}.nav button.active{box-shadow:inset 3px 0 var(--cyan)}.nav em{font-style:normal;margin-right:10px}
+main{padding:26px;max-width:1500px;width:100%;margin:auto}.pagehead{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:22px}.eyebrow{color:var(--cyan);font-size:10px;letter-spacing:2px;text-transform:uppercase}.pagehead h1{font-size:27px;margin:4px 0;font-weight:650}.pagehead p{color:var(--muted);margin:0}.clock{color:var(--muted);font-size:12px;text-align:right}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:14px}.card{background:linear-gradient(145deg,#132236,#0e1826);border:1px solid var(--line);border-radius:12px;padding:17px;min-width:0}.span12{grid-column:span 12}.span8{grid-column:span 8}.span7{grid-column:span 7}.span6{grid-column:span 6}.span5{grid-column:span 5}.span4{grid-column:span 4}.card h3{margin:0 0 12px;font-size:14px;font-weight:650}.muted{color:var(--muted)}.big{font-size:27px;font-weight:700;letter-spacing:-.5px}.unit{font-size:11px;color:var(--muted);margin-left:4px}.kpi{display:flex;justify-content:space-between;align-items:center}.kpi-icon{width:34px;height:34px;border-radius:9px;background:#1d3448;display:grid;place-items:center;font-size:17px}.bar{height:6px;background:#26384b;border-radius:8px;overflow:hidden;margin-top:9px}.bar i{display:block;height:100%;background:linear-gradient(90deg,#4aaacb,#72d9e8);border-radius:8px}.btn{border:1px solid #3d6078;background:#18364b;color:#eafaff;padding:9px 13px;border-radius:7px;cursor:pointer;font:inherit;font-size:12px}.btn:hover{background:#22516a}.btn.primary{background:#17627a;border-color:#288ca5}.btn:disabled{opacity:.4;cursor:not-allowed}.btn.secondary{background:#172333;border-color:var(--line);color:#c6d3e2}.btn.warn{background:#49351c;border-color:#76572c}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.between{display:flex;justify-content:space-between;align-items:center;gap:12px}.list{display:grid;gap:9px}.item{padding:12px;border:1px solid #26394d;border-radius:8px;background:#0e1927}.item-title{font-weight:600}.item small{color:var(--muted)}.tag{font-size:10px;padding:3px 7px;border-radius:20px;background:#20384a;color:#9ddbea}.tag.green{background:#17372e;color:#8ce0b1}.tag.amber{background:#40331e;color:#f0ca80}
+.hero{height:220px;position:relative;overflow:hidden;border-radius:12px;border:1px solid #294158;background:linear-gradient(110deg,#0b1727 5%,#1b3853 55%,#0b1727);padding:25px;display:flex;align-items:center}.hero:before{content:"";position:absolute;width:270px;height:270px;border-radius:50%;right:12%;top:18px;background:radial-gradient(circle at 35% 35%,#9bbac5,#42677b 42%,#1a344c 68%,#091522 72%);box-shadow:0 0 55px #4e9fbd55}.hero:after{content:"";position:absolute;width:380px;height:70px;border:2px solid #9ec7d877;border-radius:50%;right:7%;top:102px;transform:rotate(-18deg)}.hero-content{position:relative;z-index:1;max-width:52%}.hero h2{font-size:24px;margin:7px 0}.hero p{color:#b4c6d8;margin:0 0 15px}.planet-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.planet{border:1px solid var(--line);border-radius:9px;padding:13px;background:#0d1927}.planet .orb{height:58px;width:58px;border-radius:50%;margin:2px auto 10px;box-shadow:inset -12px -7px 15px #0008,0 0 22px #ffffff12}.planet strong{display:block;text-align:center}.planet small{display:block;text-align:center;color:var(--muted)}.planet button{width:100%;margin-top:10px}
+input,select{background:#091421;border:1px solid #31465b;color:var(--text);border-radius:6px;padding:9px;font:inherit;width:100%}label{font-size:11px;color:var(--muted);display:block;margin:10px 0 5px}
+.log{font:12px/1.6 ui-monospace,Consolas,monospace;color:#9fb4c9;max-height:180px;overflow:auto}.log div{border-bottom:1px solid #1d2b3b;padding:4px 0}.notice{border-left:3px solid var(--cyan);padding:9px 12px;background:#102435;color:#c5d8e8;border-radius:4px;font-size:12px}
+.hidden{display:none!important}.footer{color:#61758c;font-size:10px;text-align:center;margin:25px 0 5px}
+/* Горизонтальная компоновка и полноэкранный режим */
+.fullscreen-btn{white-space:nowrap;padding:8px 11px}
+:fullscreen{background:var(--bg);overflow:auto}
+:fullscreen header{position:sticky;top:0}
+@media (orientation:landscape) and (max-height:600px){
+ header{height:54px;padding:0 14px}
+ .layout{grid-template-columns:178px 1fr;min-height:calc(100vh - 54px)}
+ aside{position:sticky;top:54px;height:calc(100vh - 54px);overflow:auto;border-right:1px solid var(--line);border-bottom:0}
+ .nav{display:block;overflow:visible}
+ .nav button{width:100%;text-align:left;padding:8px 10px}
+ .navlabel{display:block}
+ main{padding:14px 18px}
+ .hero{height:155px;padding:18px}
+ .hero:before{width:205px;height:205px;top:-18px}
+ .hero:after{width:290px;height:52px;top:52px}
+ .card{padding:13px}
+}
+@media(max-width:850px){.layout{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line);padding:7px;position:sticky;top:68px;z-index:4}.nav{display:flex;overflow:auto}.navlabel{display:none}.nav button{white-space:nowrap;width:auto;padding:9px}.nav em{margin-right:5px}main{padding:16px}.topstats{gap:10px}.topstats .stat:nth-child(2){display:none}.span8,.span7,.span6,.span5,.span4{grid-column:span 12}.hero-content{max-width:65%}.hero:before{right:-10%}}
+@media(max-width:520px){header{padding:0 13px}.topstats .stat:nth-child(3){display:none}.brand{font-size:16px}.hero{height:200px}.hero-content{max-width:78%}.hero:before{opacity:.5;right:-28%}.planet-grid{grid-template-columns:repeat(2,1fr)}.pagehead h1{font-size:22px}}
+
+/* Расширенные модули версии 0.5.0 */
+.system-stage{position:relative;min-height:390px;overflow:hidden;border:1px solid #294158;border-radius:12px;background:radial-gradient(circle at 50% 50%,#142b43 0,#08111e 58%,#050a12 100%);perspective:900px}
+.system-stage:before{content:"";position:absolute;inset:0;background-image:radial-gradient(#9cc9e8 1px,transparent 1px);background-size:37px 37px;opacity:.22}
+.system-core{position:absolute;width:62px;height:62px;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fff5b0,#ffb347 35%,#d45a20 72%,#692b20);box-shadow:0 0 35px #ffae4566,0 0 90px #ff9a2833;z-index:2}
+.orbit{position:absolute;left:50%;top:50%;border:1px solid #7895b533;border-radius:50%;transform:translate(-50%,-50%) rotateX(62deg);pointer-events:none}
+.world-dot{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);border:0;background:transparent;color:#eaf4ff;cursor:pointer;z-index:3;display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:11px;text-shadow:0 1px 5px #000}
+.world-dot i{display:block;width:var(--size);height:var(--size);border-radius:50%;background:var(--planet);box-shadow:inset -5px -3px 8px #0008,0 0 12px #9ac8e844}
+.world-dot.selected i{outline:2px solid var(--cyan);outline-offset:3px}
+.world-dot span{background:#07111dcc;padding:3px 5px;border-radius:4px}
+.module-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.module-choice{border:1px solid var(--line);border-radius:8px;padding:10px;background:#0d1927}
+.module-choice label{margin-top:0}
+.route-panel{position:relative;min-height:170px;border:1px solid var(--line);border-radius:9px;background:radial-gradient(ellipse at center,#142940,#08111c 70%);overflow:hidden;padding:14px}
+.route-line{height:2px;background:linear-gradient(90deg,#62d5e8,#6c9cff);position:absolute;left:18%;right:18%;top:50%;box-shadow:0 0 12px #62d5e8}
+.route-node{position:absolute;top:calc(50% - 13px);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#17364b;border:1px solid #62d5e8;font-size:12px}
+.route-node.start{left:15%}.route-node.end{right:15%}
+.route-ship{position:absolute;top:calc(50% - 13px);left:18%;font-size:20px;transform:translateX(-50%);filter:drop-shadow(0 0 7px #62d5e8)}
+.stage-list{display:grid;gap:9px}.stage-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px;border:1px solid var(--line);border-radius:8px;background:#0d1927}
+.stage-row.done{border-color:#326b56;background:#10271f}.progress-track{height:6px;background:#25384b;border-radius:9px;overflow:hidden;margin-top:6px}.progress-track i{display:block;height:100%;background:linear-gradient(90deg,#4aaacb,#73d6a0)}
+@media(max-width:600px){.module-grid{grid-template-columns:1fr}.system-stage{min-height:310px}.world-dot span{font-size:9px}}
+
+
+/* ORBITAL FRONTIER 0.5.1 — landscape-first responsive layout */
+html{min-height:100%;-webkit-text-size-adjust:100%;}
+body{min-width:320px;min-height:100vh;min-height:100dvh;}
+.layout{width:100%;}
+main{max-width:none;min-width:0;}
+.card,.item,.page{min-width:0;}
+img,canvas,svg{max-width:100%;}
+:fullscreen{width:100%;height:100%;min-width:0;min-height:100%;overflow:auto;}
+:fullscreen body{width:100%;min-height:100%;min-height:100dvh;overflow-x:hidden;}
+/* На телефоне в альбомной ориентации меню остаётся боковым,
+   а рабочая область использует всю ширину вместо узкой центральной колонки. */
+@media (orientation:landscape) and (min-width:560px) and (max-height:700px){
+  html,body{width:100%;min-height:100%;}
+  body{overflow-x:hidden;}
+  header{height:52px;min-height:52px;padding:0 12px;gap:10px;}
+  .brand{font-size:16px;letter-spacing:2px;}
+  .subbrand{font-size:8px;letter-spacing:1.2px;}
+  .topstats{gap:12px;}
+  .stat b{font-size:13px;}
+  .stat small{font-size:9px;}
+  .fullscreen-btn{padding:7px 9px;font-size:11px;}
+  .layout{display:grid;grid-template-columns:clamp(142px,18vw,190px) minmax(0,1fr);min-height:calc(100dvh - 52px);}
+  aside{position:sticky;top:52px;height:calc(100dvh - 52px);min-height:0;overflow-y:auto;overflow-x:hidden;padding:10px 8px;border-right:1px solid var(--line);border-bottom:0;z-index:4;}
+  .nav{display:block;overflow:visible;}
+  .navlabel{display:block;padding:6px 9px;font-size:9px;}
+  .nav button{display:block;width:100%;white-space:normal;text-align:left;padding:8px 9px;margin:1px 0;font-size:12px;}
+  .nav em{margin-right:6px;}
+  main{width:100%;max-width:none;margin:0;padding:12px clamp(12px,2vw,24px);}
+  .pagehead{margin-bottom:13px;gap:12px;}
+  .pagehead h1{font-size:clamp(19px,2.4vw,25px);}
+  .pagehead p{font-size:11px;}
+  .grid{gap:10px;}
+  .card{padding:12px;}
+  .card h3{margin-bottom:9px;font-size:13px;}
+  .big{font-size:23px;}
+  .hero{height:clamp(130px,32vh,190px);padding:16px;}
+  .hero h2{font-size:20px;}
+  .hero p{font-size:11px;}
+  .hero:before{width:clamp(150px,22vw,205px);height:clamp(150px,22vw,205px);top:-8px;}
+  .hero:after{width:clamp(220px,32vw,290px);top:48px;}
+  .planet-grid{grid-template-columns:repeat(3,minmax(0,1fr));}
+  .planet{padding:9px;}
+  .planet .orb{width:46px;height:46px;}
+  .module-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .system-stage{min-height:clamp(270px,58vh,390px);}
+  .footer{margin:16px 0 4px;}
+  /* Возвращаем пропорциональные колонки карточек, отменённые общим мобильным правилом. */
+  .span12{grid-column:span 12;}
+  .span8{grid-column:span 8;}
+  .span7{grid-column:span 7;}
+  .span6{grid-column:span 6;}
+  .span5{grid-column:span 5;}
+  .span4{grid-column:span 4;}
+}
+/* На очень узком альбомном экране сохраняем боковую навигацию,
+   но уменьшаем её ширину и делаем карточки более гибкими. */
+@media (orientation:landscape) and (max-width:559px) and (max-height:520px){
+  header{height:48px;min-height:48px;padding:0 8px;}
+  .brand{font-size:13px;letter-spacing:1px;}
+  .subbrand{display:none;}
+  .topstats{gap:7px;}
+  .topstats .stat:nth-child(2),.topstats .stat:nth-child(3){display:none;}
+  .layout{grid-template-columns:112px minmax(0,1fr);min-height:calc(100dvh - 48px);}
+  aside{top:48px;height:calc(100dvh - 48px);padding:6px 4px;}
+  .nav button{font-size:10px;padding:7px 5px;}
+  .nav em{margin-right:3px;}
+  main{padding:9px;}
+  .span8,.span7,.span6,.span5,.span4{grid-column:span 6;}
+  .pagehead h1{font-size:18px;}
+  .system-stage{min-height:250px;}
+}
+
+
+/* Реалистичная навигация, каталог небесных тел и локальные выпадающие списки */
+select{appearance:auto;color-scheme:dark;min-height:40px;cursor:pointer;position:relative}
+select:focus,input:focus{outline:2px solid #62d5e8;outline-offset:2px;border-color:#62d5e8}
+.catalog-group{margin:18px 0 24px}.catalog-group h2{font-size:15px;color:var(--cyan);letter-spacing:1px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.catalog-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.world-card{background:linear-gradient(145deg,#132236,#0b1521);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
+.world-card .orb{width:48px;height:48px;border-radius:50%;margin:2px auto 9px;box-shadow:inset -12px -7px 15px #0008,0 0 20px #ffffff12}
+.world-card strong{display:block;text-align:center}.world-card .kind{display:block;text-align:center;color:var(--muted);font-size:10px;min-height:28px}
+.world-facts{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:10px}.world-facts span{background:#091421;border:1px solid #1e3042;border-radius:5px;padding:5px;font-size:10px;color:#a9bdd0}
+.world-facts b{display:block;color:#e8f0fa;font-size:11px}.realism-note{font-size:11px;color:#a8bfd3;line-height:1.55;border-left:3px solid var(--cyan);padding:9px 12px;background:#102435;border-radius:4px;margin:12px 0}
+.audio-toggle{white-space:nowrap}.time-controls button{min-width:70px}
+@media(max-width:850px){.catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.catalog-grid{grid-template-columns:1fr 1fr}.world-card{padding:9px}.world-facts{grid-template-columns:1fr}}
+
+.save-panel{position:fixed;inset:0;background:#020711c9;z-index:30;display:grid;place-items:center;padding:16px}.save-box{width:min(480px,100%);max-height:90vh;overflow:auto;background:#101d2d;border:1px solid #38536c;border-radius:14px;padding:20px;box-shadow:0 20px 70px #000b}.save-box h2{margin:0 0 6px}.save-box p{color:var(--muted);font-size:12px}.save-box input{margin-bottom:8px}.save-status{font-size:12px;color:var(--cyan);margin:10px 0}.save-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.save-note{font-size:11px;color:var(--muted);line-height:1.5}.save-panel.hidden{display:none!important}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">ORBITAL<span> / </span>PROGRAM</div><div class="subbrand">ЦЕНТР УПРАВЛЕНИЯ КОСМИЧЕСКОЙ ПРОГРАММЫ · v0.5.3</div></div>
+ <div class="topstats">
+  <button type="button" class="btn secondary" id="saveAccountBtn" onclick="openSavePanel()" title="Облачные сохранения">☁ <span>Сохранения</span></button> <button type="button" class="btn secondary fullscreen-btn" id="fullscreenBtn" onclick="toggleFullscreen()" title="Полноэкранный режим">⛶ <span>На весь экран</span></button> <button type="button" class="btn secondary audio-toggle" id="audioBtn" onclick="toggleAudio()" title="Фоновая музыка">♫ <span>Музыка: выкл.</span></button>
+  <div class="stat"><small>Бюджет</small><b id="moneyTop">100 млн ₽</b></div>
+  <div class="stat"><small>Научные данные</small><b id="scienceTop">0 ед.</b></div>
+  <div class="stat"><small>Игровой день</small><b id="dayTop">1</b></div>
+ </div>
+</header>
+<div id="savePanel" class="save-panel hidden" role="dialog" aria-modal="true" aria-label="Облачные сохранения"><div class="save-box"><div class="between"><h2>☁ Облачные сохранения</h2><button class="btn secondary" onclick="closeSavePanel()">✕</button></div><p>Прогресс автоматически сохраняется на этом устройстве. Для синхронизации между устройствами подключите свой проект Supabase.</p><label for="sbUrl">Supabase Project URL</label><input id="sbUrl" type="url" placeholder="https://ваш-проект.supabase.co" autocomplete="url"><label for="sbKey">Publishable / anon key</label><input id="sbKey" type="password" placeholder="Публичный ключ проекта" autocomplete="off"><div class="save-actions"><button class="btn secondary" onclick="connectSupabase()">Подключить проект</button></div><hr style="border-color:var(--line);margin:16px 0"><label for="saveEmail">Электронная почта</label><input id="saveEmail" type="email" placeholder="name@example.com" autocomplete="email"><label for="savePassword">Пароль аккаунта</label><input id="savePassword" type="password" placeholder="Пароль Supabase Auth" autocomplete="current-password"><div class="save-actions"><button class="btn primary" onclick="signUpCloud()">Регистрация</button><button class="btn secondary" onclick="signInCloud()">Войти</button><button class="btn secondary" onclick="signOutCloud()">Выйти</button></div><div class="save-actions"><button class="btn primary" onclick="syncCloud(true)">Сохранить в облако</button><button class="btn secondary" onclick="restoreCloud()">Загрузить из облака</button></div><div id="saveStatus" class="save-status">Локальное сохранение активно · Supabase не подключён</div><div class="save-note">Не отправляйте никому пароль. В игру вводится только публичный ключ Supabase (publishable/anon). Секретный service_role key здесь не нужен и не должен попадать в HTML.</div></div></div>
+<div class="layout">
+<aside>
+ <div class="navlabel">КОСМИЧЕСКАЯ ПРОГРАММА</div>
+ <nav class="nav">
+  <button class="active" data-page="overview"><em>⌂</em>Обзор</button>
+  <button data-page="rockets"><em>🚀</em>Космодром</button>
+  <button data-page="missions"><em>◎</em>Экспедиции</button>
+  <button data-page="planets"><em>◉</em>Планеты</button>
+  <button data-page="resources"><em>⬡</em>Ресурсы</button>
+  <button data-page="technology"><em>⌘</em>Технологии</button>
+  <button data-page="stations"><em>▦</em>Станции</button>
+  <button data-page="system"><em>☼</em>Солнечная система</button>
+  <button data-page="shipyard"><em>🛠</em>Сборка корабля</button>
+  <button data-page="flight"><em>⌁</em>Управление полётом</button>
+  <button data-page="lunar"><em>☾</em>Лунная база</button>
+ </nav>
+</aside>
+<main>
+<section id="overview" class="page">
+ <div class="pagehead"><div><div class="eyebrow">СИСТЕМА УПРАВЛЕНИЯ / ЗЕМЛЯ</div><h1>Центр программы</h1><p>Развивайте технологии и расширяйте присутствие человечества в космосе.</p></div><div class="clock">СИМУЛЯЦИЯ<br><b id="dateLabel">День 1 · 2026</b></div></div>
+ <div class="hero"><div class="hero-content"><div class="eyebrow">ГЛАВНАЯ ЦЕЛЬ</div><h2>Путь за пределы Земли</h2><p>Создайте космическую инфраструктуру: от первых запусков до постоянных внеземных баз.</p><button class="btn primary" onclick="showPage('missions')">Перейти к экспедициям →</button></div></div>
+ <div class="grid" style="margin-top:14px">
+  <div class="card span4"><div class="kpi"><div><div class="muted">Бюджет программы</div><div class="big" id="moneyKpi">100</div><span class="unit">млн ₽</span></div><div class="kpi-icon">₽</div></div><div class="bar"><i id="budgetBar" style="width:100%"></i></div></div>
+  <div class="card span4"><div class="kpi"><div><div class="muted">Научные данные</div><div class="big" id="scienceKpi">0</div><span class="unit">единиц</span></div><div class="kpi-icon">⌘</div></div><div class="bar"><i id="scienceBar" style="width:0%"></i></div></div>
+  <div class="card span4"><div class="kpi"><div><div class="muted">Инфраструктура</div><div class="big" id="infraKpi">0</div><span class="unit">объектов</span></div><div class="kpi-icon">▦</div></div><div class="bar"><i id="infraBar" style="width:0%"></i></div></div>
+  <div class="card span7"><div class="between"><h3>Активные проекты</h3><span class="tag" id="projectCount">0 проектов</span></div><div id="activeProjects" class="list"><div class="notice">Пока нет активных проектов. Начните с разработки ракеты или исследовательской миссии.</div></div></div>
+  <div class="card span5"><h3>Состояние программы</h3><div class="list">
+   <div class="between"><span class="muted">Ракеты</span><b id="rocketCount">0</b></div><div class="between"><span class="muted">Экспедиции завершены</span><b id="missionCount">0</b></div><div class="between"><span class="muted">Колонии</span><b id="colonyCount">0</b></div><div class="between"><span class="muted">Орбитальные станции</span><b id="stationCount">0</b></div>
+  </div><div style="margin-top:18px"><div class="row time-controls"><button class="btn primary" onclick="nextDay(1)">+1 сутки</button><button class="btn secondary" onclick="nextDay(30)">+30 суток</button><button class="btn secondary" onclick="nextDay(180)">+180 суток</button></div><span class="muted" style="font-size:11px">1 игровой день = 1 земные сутки. Ускорение времени — кнопками.</span></div></div>
+  <div class="card span12"><div class="between"><h3>Журнал управления</h3><span class="tag green">СИСТЕМА В СЕТИ</span></div><div id="log" class="log"></div></div>
+ </div>
+</section>
+<section id="rockets" class="page hidden">
+ <div class="pagehead"><div><div class="eyebrow">ИНЖЕНЕРНЫЙ ЦЕНТР</div><h1>Космодром и корабли</h1><p>Разрабатывайте аппараты для доставки грузов и научных приборов.</p></div></div>
+ <div class="grid">
+  <div class="card span5"><h3>Конструктор носителя</h3><p class="muted">Выберите класс аппарата. Характеристики условные и предназначены для игровой симуляции.</p>
+   <label>Класс ракеты</label><select id="rocketType"><option value="light">Лёгкий носитель</option><option value="medium">Средний носитель</option><option value="heavy">Тяжёлый носитель</option></select>
+   <label>Название аппарата</label><input id="rocketName" maxlength="24" value="Орбита-1">
+   <div id="rocketInfo" class="item" style="margin:12px 0"></div>
+   <button class="btn primary" onclick="buildRocket()">Начать разработку</button>
+  </div>
+  <div class="card span7"><h3>Парк космических аппаратов</h3><div id="rocketList" class="list"></div></div>
+  <div class="card span12"><div class="notice">В этой игре характеристики двигателей и носителей абстрактны: это игровые параметры, а не инструкции по созданию реальных ракет.</div></div>
+ </div>
+</section>
+<section id="missions" class="page hidden">
+ <div class="pagehead"><div><div class="eyebrow">ЦЕНТР ПОЛЁТОВ</div><h1>Экспедиции</h1><p>Отправляйте автоматические аппараты к небесным телам.</p></div></div>
+ <div class="grid"><div class="card span5"><h3>Планирование миссии</h3><label>Цель экспедиции</label><select id="missionTarget"><option value="Moon">Луна — ближнее исследование</option><option value="Mars">Марс — орбитальная разведка</option><option value="Asteroid">Астероид — анализ состава</option><option value="Europa">Европа — дистанционное изучение</option></select><label>Тип миссии</label><select id="missionType"><option value="probe">Научный зонд</option><option value="orbiter">Орбитальный аппарат</option><option value="rover">Планетоход</option></select><div id="missionInfo" class="item" style="margin:12px 0"></div><button class="btn primary" onclick="launchMission()">Запустить экспедицию</button></div>
+ <div class="card span7"><h3>Центр контроля полётов</h3><div id="missionList" class="list"></div></div></div>
+</section>
+<section id="planets" class="page hidden">
+ <div class="pagehead"><div><div class="eyebrow">КАТАЛОГ СОЛНЕЧНОЙ СИСТЕМЫ</div><h1>Небесные тела</h1><p>Планеты, естественные спутники и карликовые планеты с приближенными научными характеристиками.</p></div></div>
+ <div class="realism-note">Физические параметры основаны на реальных астрономических величинах и округлены. Температура — ориентировочная средняя/характерная, а не прогноз погоды. Расстояния указаны от Солнца для планет и карликовых планет; для спутников — от их планеты. Масштаб карточек и орбит на схеме условный.</div>
+ <div id="planetCatalog"></div>
+</section>
+<section id="resources" class="page hidden">
+ <div class="pagehead"><div><div class="eyebrow">ЛОГИСТИКА И СНАБЖЕНИЕ</div><h1>Ресурсы</h1><p>Управляйте запасами, необходимыми для развития программы.</p></div></div>
+ <div class="grid"><div class="card span6"><h3>Склад программы</h3><div id="resourceList" class="list"></div></div><div class="card span6"><h3>Получение ресурсов</h3><p class="muted">Проводите учебные геологические исследования на доступных объектах.</p><div class="item"><b>Наземная геологическая программа</b><p class="muted">Получить небольшую партию материалов за счёт бюджета.</p><button class="btn primary" onclick="buyResources()">Провести исследование · 2 млн ₽</button></div><div class="item"><b>Переработка данных</b><p class="muted">Обменять научные данные на финансирование.</p><button class="btn secondary" onclick="sellScience()">Получить 3 млн ₽ · 20 ед. данных</button></div></div></div>
+</section>
+<section id="technology" class="page hidden">
+ <div class="pagehead"><div><div class="eyebrow">НАУЧНО-ИССЛЕДОВАТЕЛЬСКИЙ ОТДЕЛ</div><h1>Технологии</h1><p>Открывайте улучшения, расширяющие возможности программы.</p></div></div>
+ <div class="grid"><div class="card span12"><div class="between"><h3>Дерево исследований</h3><span class="tag">Доступно: <b id="scienceAvailable">0</b> ед.</span></div><div id="techList" class="list"></div></div></div>
+</section>
+<section id="stations" class="page hidden">
+ <div class="pagehead"><div><div class="eyebrow">ОРБИТАЛЬНАЯ ИНФРАСТРУКТУРА</div><h1>Станции и верфи</h1><p>Орбитальные комплексы поддерживают исследования, производство и будущие экспедиции.</p></div></div>
+ <div class="grid"><div class="card span5"><h3>Строительство комплекса</h3><div class="item"><b>Исследовательская станция «Маяк»</b><p class="muted">Орбитальная лаборатория для обработки научных данных.</p><div class="between"><span>Стоимость: 25 млн ₽</span><span class="tag">+5 данных/день</span></div><button class="btn primary" style="margin-top:12px" onclick="buildStation('lab')">Построить станцию</button></div><div class="item"><b>Орбитальная верфь «Горизонт»</b><p class="muted">Комплекс для обслуживания и подготовки аппаратов.</p><div class="between"><span>Стоимость: 40 млн ₽</span><span class="tag">+1 инфраструктура</span></div><button class="btn primary" style="margin-top:12px" onclick="buildStation('yard')">Построить верфь</button></div></div><div class="card span7"><h3>Орбитальные объекты</h3><div id="stationList" class="list"></div></div></div>
+</section>
+
+<section id="system" class="page hidden">
+ <div class="pagehead"><div><div class="eyebrow">НАВИГАЦИОННЫЙ КОМПЛЕКС</div><h1>Солнечная система</h1><p>Обзорная схема Солнечной системы. Планеты движутся по приближённым круговым орбитам с реальными орбитальными периодами; начальные положения условны, масштаб расстояний сжат логарифмически.</p></div><span class="tag">ОРБИТАЛЬНАЯ КАРТА</span></div>
+ <div class="grid"><div class="card span8"><div class="system-stage" id="solarStage"><div class="system-core" title="Солнце"></div></div><div class="muted" style="font-size:11px;margin-top:8px">Нажмите на небесное тело, чтобы выбрать цель. Орбиты сжаты по масштабу; модель не учитывает эксцентриситет, наклон орбит и точные эфемериды.</div></div><div class="card span4"><h3 id="worldTitle">Земля</h3><div id="worldInfo" class="notice">Выберите небесное тело на карте.</div><div style="margin-top:12px"><button class="btn primary" onclick="useSelectedWorld()">Выбрать для планирования миссии</button></div></div></div>
+</section>
+<section id="shipyard" class="page hidden">
+ <div class="pagehead"><div><div class="eyebrow">ИНЖЕНЕРНО-КОНСТРУКТОРСКИЙ ЦЕНТР</div><h1>Сборка космического корабля</h1><p>Соберите игровую конфигурацию корабля из модулей и подготовьте её к экспедиции.</p></div></div>
+ <div class="grid"><div class="card span7"><h3>Конфигурация корабля</h3><div class="module-grid">
+  <div class="module-choice"><label for="shipCabin">Жилой модуль</label><select id="shipCabin"><option value="basic">Базовый · 12 млн ₽</option><option value="extended">Расширенный · 22 млн ₽</option></select></div>
+  <div class="module-choice"><label for="shipDrive">Двигательный блок</label><select id="shipDrive"><option value="standard">Стандартный · 15 млн ₽</option><option value="efficient">Экономичный · 20 млн ₽</option><option value="advanced">Дальнего действия · 30 млн ₽</option></select></div>
+  <div class="module-choice"><label for="shipPayload">Научный модуль</label><select id="shipPayload"><option value="compact">Компактный · 5 млн ₽</option><option value="laboratory">Лаборатория · 12 млн ₽</option><option value="cargo">Грузовой · 9 млн ₽</option></select></div>
+  <div class="module-choice"><label for="shipSupport">Система жизнеобеспечения</label><select id="shipSupport"><option value="standard">Стандартная · 8 млн ₽</option><option value="closed">Замкнутого цикла · 18 млн ₽</option></select></div>
+ </div><label for="shipName">Название корабля</label><input id="shipName" maxlength="28" value="Зенит-1"><div id="shipSummary" class="item" style="margin:12px 0"></div><button class="btn primary" onclick="assembleShip()">Собрать корабль</button></div><div class="card span5"><h3>Парк собранных кораблей</h3><div id="customShipList" class="list"></div><div class="notice" style="margin-top:12px">Модули и характеристики условные игровые параметры, не инженерные инструкции.</div></div></div>
+</section>
+<section id="flight" class="page hidden">
+ <div class="pagehead"><div><div class="eyebrow">ЦЕНТР УПРАВЛЕНИЯ ПОЛЁТАМИ</div><h1>Траектории и экипажи</h1><p>Следите за ходом экспедиций и отправляйте пилотируемые корабли.</p></div></div>
+ <div class="grid"><div class="card span5"><h3>Пилотируемая экспедиция</h3><label for="crewTarget">Цель полёта</label><select id="crewTarget"><option value="Moon">Луна</option><option value="Mars">Марс</option></select><label for="crewShip">Корабль</label><select id="crewShip"></select><div class="notice" style="margin:12px 0">Для пилотируемого полёта нужен готовый корабль и система жизнеобеспечения. Длительность перелёта задана в масштабе реальных межпланетных миссий: Луна — несколько суток, Марс — многие месяцы. Это упрощённая модель, а не расчёт траектории.</div><button class="btn primary" onclick="launchCrewMission()">Начать пилотируемую экспедицию</button></div><div class="card span7"><h3>Текущая траектория</h3><div class="route-panel"><div class="route-line"></div><div class="route-node start">З</div><div class="route-node end">◎</div><div class="route-ship" id="routeShip">🚀</div><div class="between" style="position:absolute;left:14px;right:14px;bottom:10px;font-size:11px"><span id="routeFrom">Земля</span><span id="routeTo">Ожидание запуска</span></div></div><div id="flightStatus" class="muted" style="margin-top:10px">Активных полётов нет.</div></div><div class="card span12"><h3>Панель телеметрии экспедиций</h3><div id="flightList" class="list"></div></div></div>
+</section>
+<section id="lunar" class="page hidden">
+ <div class="pagehead"><div><div class="eyebrow">ПРОГРАММА ОСВОЕНИЯ ЛУНЫ</div><h1>Лунная база</h1><p>Развивайте постоянный комплекс поэтапно — от автоматических систем до жилого модуля.</p></div></div>
+ <div class="grid"><div class="card span5"><h3>Строительство комплекса</h3><div id="lunarOverview" class="notice">База ещё не начата. Для первого этапа требуется изучить системы жизнеобеспечения и создать лунный аванпост.</div><div style="margin-top:12px"><button class="btn primary" id="lunarBuildBtn" onclick="buildLunarStage()">Начать первый этап</button></div></div><div class="card span7"><h3>Этапы строительства</h3><div id="lunarStages" class="stage-list"></div></div></div>
+</section>
+<div class="footer">ORBITAL FRONTIER v0.5.3 · Астрономические данные приближены к реальным · Экономика игры условна</div>
+</main>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+// Система локальных и облачных сохранений (Supabase)
+const SAVE_KEY="orbital_frontier_save_v053", SB_CONFIG_KEY="orbital_frontier_supabase_config";
+const DEFAULT_SB_CONFIG={url:"https://ajorqxofewkzcgxciqdu.supabase.co",key:"sb_publishable_MhhVCINcvnrI75G6o4w_ug_Jo7Yz7cF"};
+let cloudClient=null, cloudUser=null, saveTimer=null, restoringSave=false, cloudReady=false;
+function saveStatus(msg){const el=document.getElementById("saveStatus");if(el)el.textContent=msg;}
+function snapshotState(){return JSON.parse(JSON.stringify(state));}
+function localSave(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:"0.5.3",savedAt:new Date().toISOString(),state:snapshotState()}));saveStatus(cloudUser?"Локально сохранено · ожидается синхронизация":"Локальное сохранение активно · войдите для облачной синхронизации");}catch(e){saveStatus("Не удалось записать локальное сохранение: "+e.message);}}
+function scheduleSave(){if(restoringSave)return;localSave();clearTimeout(saveTimer);saveTimer=setTimeout(()=>{if(cloudUser)syncCloud(false)},1800);}
+function loadLocal(){try{let raw=localStorage.getItem(SAVE_KEY);if(!raw){raw=localStorage.getItem("orbital_program_save_v053");if(raw)localStorage.setItem(SAVE_KEY,raw)}if(!raw)return false;const data=JSON.parse(raw);if(data&&data.state){Object.keys(state).forEach(k=>{if(Object.prototype.hasOwnProperty.call(data.state,k))state[k]=data.state[k]});return true}}catch(e){console.warn("Local save error",e)}return false;}
+function openSavePanel(){document.getElementById("savePanel").classList.remove("hidden");const c=JSON.parse(localStorage.getItem(SB_CONFIG_KEY)||"null")||DEFAULT_SB_CONFIG;document.getElementById("sbUrl").value=c.url||"";document.getElementById("sbKey").value=c.key||"";refreshCloudSession();}
+function closeSavePanel(){document.getElementById("savePanel").classList.add("hidden")}
+async function ensureSupabaseLibrary(){if(window.supabase?.createClient)return true;saveStatus("Загружаю библиотеку Supabase…");const urls=["https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2","https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js"];for(const src of urls){try{await new Promise((resolve,reject)=>{const script=document.createElement("script");script.src=src;script.async=true;script.onload=resolve;script.onerror=()=>reject(new Error("Не удалось загрузить "+src));document.head.appendChild(script);});if(window.supabase?.createClient)return true;}catch(e){console.warn(e)}}return !!window.supabase?.createClient;}
+async function connectSupabase(){const url=(document.getElementById("sbUrl").value||DEFAULT_SB_CONFIG.url).trim(),key=(document.getElementById("sbKey").value||DEFAULT_SB_CONFIG.key).trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)||!key){saveStatus("Проверьте Project URL и публичный ключ.");return}const button=document.querySelector('#savePanel button[onclick="connectSupabase()"]');if(button){button.disabled=true;button.textContent="Подключаем…"}try{if(!await ensureSupabaseLibrary())throw new Error("Библиотека Supabase недоступна. Проверьте интернет-соединение.");localStorage.setItem(SB_CONFIG_KEY,JSON.stringify({url,key}));cloudClient=window.supabase.createClient(url,key);cloudReady=true;saveStatus("Проверяю соединение с проектом…");const {error}=await cloudClient.auth.getSession();if(error)throw error;saveStatus("Проект Supabase подключён. Теперь зарегистрируйтесь или войдите.");const u=document.getElementById("sbUrl"),k=document.getElementById("sbKey");if(u)u.value=url;if(k)k.value=key;}catch(e){cloudClient=null;cloudReady=false;saveStatus("Не удалось подключить проект: "+(e.message||e));}finally{if(button){button.disabled=false;button.textContent="Подключить проект"}}}
+async function refreshCloudSession(){if(!cloudClient){const c=JSON.parse(localStorage.getItem(SB_CONFIG_KEY)||"null")||DEFAULT_SB_CONFIG;if(c&&window.supabase?.createClient){cloudClient=window.supabase.createClient(c.url,c.key);cloudReady=true;localStorage.setItem(SB_CONFIG_KEY,JSON.stringify(c));const u=document.getElementById("sbUrl"),k=document.getElementById("sbKey");if(u)u.value=c.url;if(k)k.value=c.key}}if(!cloudClient)return;try{const {data,error}=await cloudClient.auth.getSession();if(error)throw error;cloudUser=data.session?.user||null;if(cloudUser){saveStatus("Вход выполнен: "+cloudUser.email);await restoreCloud(true)}else saveStatus("Supabase подключён · не выполнен вход");}catch(e){saveStatus("Ошибка подключения: "+e.message)}}
+async function signUpCloud(){if(!cloudClient){connectSupabase();if(!cloudClient)return}const email=document.getElementById("saveEmail").value.trim(),password=document.getElementById("savePassword").value;if(!email||password.length<8){saveStatus("Укажите почту и пароль не короче 8 символов.");return}try{const {data,error}=await cloudClient.auth.signUp({email,password});if(error)throw error;cloudUser=data.user;saveStatus(data.session?"Аккаунт создан. Выполняю первое сохранение…":"Аккаунт создан. Подтвердите почту по письму, затем войдите.");if(data.session)await syncCloud(true)}catch(e){saveStatus("Ошибка регистрации: "+e.message)}}
+async function signInCloud(){if(!cloudClient){connectSupabase();if(!cloudClient)return}const email=document.getElementById("saveEmail").value.trim(),password=document.getElementById("savePassword").value;try{const {data,error}=await cloudClient.auth.signInWithPassword({email,password});if(error)throw error;cloudUser=data.user;saveStatus("Вход выполнен. Проверяю облачное сохранение…");await restoreCloud(true)}catch(e){saveStatus("Ошибка входа: "+e.message)}}
+async function signOutCloud(){if(!cloudClient)return;try{const {error}=await cloudClient.auth.signOut();if(error)throw error;cloudUser=null;saveStatus("Вы вышли. Локальное сохранение продолжает работать.")}catch(e){saveStatus("Ошибка выхода: "+e.message)}}
+async function syncCloud(manual){if(!cloudClient||!cloudUser){if(manual)saveStatus("Сначала подключите Supabase и войдите в аккаунт.");return}try{const payload={user_id:cloudUser.id,save_data:snapshotState(),game_version:"0.5.3",updated_at:new Date().toISOString()};const {error}=await cloudClient.from("game_saves").upsert(payload,{onConflict:"user_id"});if(error)throw error;saveStatus("☁ Облако синхронизировано · "+new Date().toLocaleTimeString("ru-RU"));}catch(e){saveStatus("Облачная запись не выполнена: "+e.message+" · локальная копия сохранена")}}
+async function restoreCloud(showMessage=true){if(!cloudClient||!cloudUser){saveStatus("Сначала войдите в облачный аккаунт.");return}try{const {data,error}=await cloudClient.from("game_saves").select("save_data,updated_at").eq("user_id",cloudUser.id).maybeSingle();if(error)throw error;if(!data){saveStatus("В облаке пока нет сохранения. Отправляю текущий прогресс…");await syncCloud(true);return}const local=JSON.parse(localStorage.getItem(SAVE_KEY)||"null"),localTime=Date.parse(local?.savedAt||0),cloudTime=Date.parse(data.updated_at||0);if(showMessage&&local&&localTime>cloudTime&&!confirm("Локальное сохранение новее облачного. Загрузить более старую облачную копию? Текущая локальная копия будет заменена.")){saveStatus("Оставлено локальное сохранение.");return}restoringSave=true;const incoming=data.save_data;Object.keys(state).forEach(k=>{if(Object.prototype.hasOwnProperty.call(incoming,k))state[k]=incoming[k]});localSave();render();restoringSave=false;saveStatus("☁ Облачное сохранение загружено · "+new Date(cloudTime).toLocaleString("ru-RU"));}catch(e){restoringSave=false;saveStatus("Ошибка загрузки: "+e.message)}}
+window.addEventListener("beforeunload",()=>{try{localStorage.setItem(SAVE_KEY,JSON.stringify({version:"0.5.3",savedAt:new Date().toISOString(),state:snapshotState()}))}catch(e){}});
+
+const state={money:100,science:0,day:1,rockets:[],missions:[],stations:[],colonies:[],resources:{Металлы:20,Лёд:5,Энергия:30,Топливо:15},tech:[],log:[],customShips:[],selectedWorld:"Earth",lunarStage:0};
+const rocketTypes={light:{name:"Лёгкий носитель",cost:12,payload:1,days:2,desc:"Небольшие научные аппараты и спутники."},medium:{name:"Средний носитель",cost:24,payload:3,days:3,desc:"Универсальная платформа для исследовательских миссий."},heavy:{name:"Тяжёлый носитель",cost:42,payload:6,days:4,desc:"Крупные межпланетные аппараты и модули."}};
+const missionTargets={Moon:{name:"Луна",cost:8,duration:3,reward:18,science:25,window:1},Mars:{name:"Марс",cost:16,duration:210,reward:32,science:45,window:780},Asteroid:{name:"Астероид",cost:12,duration:180,reward:25,science:35,window:470},Europa:{name:"Европа",cost:28,duration:900,reward:50,science:70,window:399}};
+const missionTypes={probe:{name:"Научный зонд",cost:0,bonus:0},orbiter:{name:"Орбитальный аппарат",cost:5,bonus:8},rover:{name:"Планетоход",cost:9,bonus:15}};
+const planets=[
+{id:"Mercury",name:"Меркурий",type:"Планета",group:"planets",color:"radial-gradient(circle at 35% 30%,#c9c1b6,#77736f 65%,#34383d)",desc:"Каменистая планета с почти отсутствующей атмосферой.",distance:"0,39 а.е.",gravity:"3,70 м/с²",temp:"≈167 °C",day:"58,6 суток",year:"88 суток",cost:42,need:35},
+{id:"Venus",name:"Венера",type:"Планета",group:"planets",color:"radial-gradient(circle at 35% 30%,#f0d49b,#b98b51 65%,#59402e)",desc:"Плотная атмосфера из CO₂ и экстремальный парниковый нагрев.",distance:"0,72 а.е.",gravity:"8,87 м/с²",temp:"≈464 °C",day:"243 суток",year:"225 суток",cost:48,need:40},
+{id:"Earth",name:"Земля",type:"Планета",group:"planets",color:"radial-gradient(circle at 35% 30%,#9ad7ff,#2879b8 60%,#123c65)",desc:"Каменистая планета с жидкой водой на поверхности и пригодной для жизни атмосферой.",distance:"1,00 а.е.",gravity:"9,81 м/с²",temp:"≈15 °C",day:"23 ч 56 мин",year:"365,25 суток",cost:0,need:0},
+{id:"Mars",name:"Марс",type:"Планета",group:"planets",color:"radial-gradient(circle at 35% 30%,#f4a16d,#a84f36 60%,#4a2526)",desc:"Холодная пустынная планета с тонкой атмосферой; исследуется орбитальными аппаратами и роверами.",distance:"1,52 а.е.",gravity:"3,71 м/с²",temp:"≈−63 °C",day:"24 ч 37 мин",year:"687 суток",cost:55,need:45},
+{id:"Jupiter",name:"Юпитер",type:"Планета",group:"planets",color:"radial-gradient(circle at 35% 30%,#e7c7a2,#b17d55 65%,#5b4639)",desc:"Крупнейшая планета Солнечной системы, газовый гигант с мощной магнитосферой.",distance:"5,20 а.е.",gravity:"24,79 м/с²",temp:"≈−110 °C",day:"9 ч 56 мин",year:"11,86 лет",cost:95,need:85},
+{id:"Saturn",name:"Сатурн",type:"Планета",group:"planets",color:"radial-gradient(circle at 35% 30%,#f5dfad,#b9a06e 65%,#55472f)",desc:"Газовый гигант, известный развитой системой ледяных колец.",distance:"9,58 а.е.",gravity:"10,44 м/с²",temp:"≈−140 °C",day:"10 ч 33 мин",year:"29,4 лет",cost:100,need:90},
+{id:"Uranus",name:"Уран",type:"Планета",group:"planets",color:"radial-gradient(circle at 35% 30%,#c8f2ed,#6ca9b0 65%,#31545f)",desc:"Ледяной гигант с экстремальным наклоном оси вращения.",distance:"19,2 а.е.",gravity:"8,69 м/с²",temp:"≈−195 °C",day:"17 ч 14 мин",year:"84 года",cost:115,need:105},
+{id:"Neptune",name:"Нептун",type:"Планета",group:"planets",color:"radial-gradient(circle at 35% 30%,#8bbaff,#3159bd 65%,#172b67)",desc:"Далёкий ледяной гигант с очень динамичной атмосферой.",distance:"30,1 а.е.",gravity:"11,15 м/с²",temp:"≈−200 °C",day:"16 ч 6 мин",year:"165 лет",cost:125,need:115},
+{id:"Moon",name:"Луна",type:"Спутник Земли",group:"moons",color:"radial-gradient(circle at 35% 30%,#e0e3e3,#929da5 60%,#47525e)",desc:"Естественный спутник Земли; важная цель для роботизированных и пилотируемых миссий.",distance:"384 400 км от Земли",gravity:"1,62 м/с²",temp:"≈−20 °C*",day:"29,5 суток (солнечный день)*",year:"27,3 суток вокруг Земли",cost:30,need:20},
+{id:"Phobos",name:"Фобос",type:"Спутник Марса",group:"moons",color:"radial-gradient(circle at 35% 30%,#b4a18c,#62564d 65%,#28272a)",desc:"Небольшой неправильной формы спутник Марса.",distance:"≈9 376 км от Марса",gravity:"≈0,0057 м/с²",temp:"≈−40 °C*",day:"7 ч 39 мин",year:"7 ч 39 мин вокруг Марса",cost:35,need:30},
+{id:"Deimos",name:"Деймос",type:"Спутник Марса",group:"moons",color:"radial-gradient(circle at 35% 30%,#b7a99a,#70675f 65%,#363331)",desc:"Малый внешний спутник Марса.",distance:"≈23 463 км от Марса",gravity:"≈0,003 м/с²",temp:"≈−40 °C*",day:"30 ч 18 мин",year:"30 ч 18 мин вокруг Марса",cost:36,need:32},
+{id:"Io",name:"Ио",type:"Спутник Юпитера",group:"moons",color:"radial-gradient(circle at 35% 30%,#f2df9d,#b99a45 65%,#64502b)",desc:"Геологически очень активный спутник с многочисленными вулканами.",distance:"≈421 700 км от Юпитера",gravity:"1,80 м/с²",temp:"≈−130 °C*",day:"1,77 суток",year:"1,77 суток вокруг Юпитера",cost:82,need:72},
+{id:"Europa",name:"Европа",type:"Спутник Юпитера",group:"moons",color:"radial-gradient(circle at 35% 30%,#e7d5b5,#9b806b 65%,#403a3a)",desc:"Ледяная кора скрывает глобальный подповерхностный океан; объект научного интереса.",distance:"≈671 100 км от Юпитера",gravity:"1,31 м/с²",temp:"≈−160 °C*",day:"3,55 суток",year:"3,55 суток вокруг Юпитера",cost:75,need:65},
+{id:"Ganymede",name:"Ганимед",type:"Спутник Юпитера",group:"moons",color:"radial-gradient(circle at 35% 30%,#c4b8a5,#827b72 65%,#3f4245)",desc:"Крупнейший спутник Солнечной системы; обладает собственной магнитосферой.",distance:"≈1 070 000 км от Юпитера",gravity:"1,43 м/с²",temp:"≈−160 °C*",day:"7,15 суток",year:"7,15 суток вокруг Юпитера",cost:88,need:78},
+{id:"Callisto",name:"Каллисто",type:"Спутник Юпитера",group:"moons",color:"radial-gradient(circle at 35% 30%,#b6ada2,#70675e 65%,#39383a)",desc:"Сильно кратерированный ледяной спутник Юпитера.",distance:"≈1 883 000 км от Юпитера",gravity:"1,24 м/с²",temp:"≈−140 °C*",day:"16,69 суток",year:"16,69 суток вокруг Юпитера",cost:90,need:80},
+{id:"Titan",name:"Титан",type:"Спутник Сатурна",group:"moons",color:"radial-gradient(circle at 35% 30%,#f5c77a,#a76c36 65%,#49321f)",desc:"Крупный спутник с плотной азотной атмосферой и озёрами жидких углеводородов.",distance:"≈1 222 000 км от Сатурна",gravity:"1,35 м/с²",temp:"≈−179 °C",day:"15,95 суток",year:"15,95 суток вокруг Сатурна",cost:85,need:70},
+{id:"Enceladus",name:"Энцелад",type:"Спутник Сатурна",group:"moons",color:"radial-gradient(circle at 35% 30%,#ffffff,#a9c2ce 65%,#4c6675)",desc:"Ледяной спутник с гейзерами водяного пара и частиц льда.",distance:"≈238 000 км от Сатурна",gravity:"0,113 м/с²",temp:"≈−201 °C",day:"1,37 суток",year:"1,37 суток вокруг Сатурна",cost:92,need:82},
+{id:"Triton",name:"Тритон",type:"Спутник Нептуна",group:"moons",color:"radial-gradient(circle at 35% 30%,#e6d9ce,#a18e87 65%,#4c4a55)",desc:"Крупнейший спутник Нептуна; движется по ретроградной орбите.",distance:"≈354 800 км от Нептуна",gravity:"0,779 м/с²",temp:"≈−235 °C",day:"5,88 суток",year:"5,88 суток вокруг Нептуна",cost:120,need:110},
+{id:"Ceres",name:"Церера",type:"Карликовая планета",group:"dwarfs",color:"radial-gradient(circle at 35% 30%,#d1c9b9,#777c80 65%,#353b43)",desc:"Крупнейший объект главного пояса астероидов и карликовая планета.",distance:"2,77 а.е.",gravity:"0,27 м/с²",temp:"≈−105 °C*",day:"9 ч 4 мин",year:"4,6 года",cost:45,need:35},
+{id:"Pluto",name:"Плутон",type:"Карликовая планета",group:"dwarfs",color:"radial-gradient(circle at 35% 30%,#d6c6b7,#8b7569 65%,#493c3b)",desc:"Карликовая планета пояса Койпера с разреженной атмосферой.",distance:"39,5 а.е.",gravity:"0,62 м/с²",temp:"≈−229 °C",day:"6,39 суток",year:"248 лет",cost:135,need:125},
+{id:"Eris",name:"Эрида",type:"Карликовая планета",group:"dwarfs",color:"radial-gradient(circle at 35% 30%,#dedede,#9a9da4 65%,#444954)",desc:"Массивная карликовая планета рассеянного диска.",distance:"≈67,7 а.е.",gravity:"0,82 м/с²",temp:"≈−230 °C*",day:"25,9 ч",year:"≈558 лет",cost:150,need:140},
+{id:"Haumea",name:"Хаумеа",type:"Карликовая планета",group:"dwarfs",color:"radial-gradient(circle at 35% 30%,#d5d3c9,#8a8b86 65%,#454b50)",desc:"Быстро вращающаяся вытянутая карликовая планета с кольцом.",distance:"≈43 а.е.",gravity:"≈0,4 м/с²",temp:"≈−223 °C*",day:"3,9 ч",year:"≈284 года",cost:145,need:135},
+{id:"Makemake",name:"Макемаке",type:"Карликовая планета",group:"dwarfs",color:"radial-gradient(circle at 35% 30%,#d8b8a1,#9b725f 65%,#4b3835)",desc:"Карликовая планета пояса Койпера с очень холодной поверхностью.",distance:"≈45,8 а.е.",gravity:"≈0,5 м/с²",temp:"≈−239 °C*",day:"22,8 ч",year:"≈306 лет",cost:148,need:138}
+];
+const techs=[{id:"materials",name:"Композитные материалы",cost:20,desc:"Снижает стоимость разработки аппаратов на 10%."},{id:"navigation",name:"Автономная навигация",cost:25,desc:"Увеличивает научную отдачу экспедиций."},{id:"life",name:"Замкнутые системы жизнеобеспечения",cost:35,desc:"Открывает возможность строительства лунной базы."},{id:"power",name:"Эффективная энергетика",cost:30,desc:"Увеличивает ежедневный запас энергии."},{id:"deep",name:"Дальняя роботизированная разведка",cost:45,desc:"Открывает экспедиции к удалённым объектам."}];
+function log(msg){state.log.unshift("День "+state.day+" · "+msg);state.log=state.log.slice(0,35);renderLog()}
+function renderLog(){document.getElementById("log").innerHTML=state.log.map(x=>`<div>› ${x}</div>`).join("")||"<div>Журнал пока пуст.</div>"}
+function fmt(n){return Math.floor(n).toLocaleString("ru-RU")}
+function spend(n){if(state.money<n){alert("Недостаточно средств.");return false}state.money-=n;return true}
+function showPage(id){document.querySelectorAll(".page").forEach(x=>x.classList.add("hidden"));document.getElementById(id).classList.remove("hidden");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.page===id));render()}
+document.querySelectorAll(".nav button").forEach(b=>b.addEventListener("click",()=>showPage(b.dataset.page)));
+function buildRocket(){let type=document.getElementById("rocketType").value,t=rocketTypes[type],name=document.getElementById("rocketName").value.trim()||t.name;let cost=Math.round(t.cost*(state.tech.includes("materials")?.9:1));if(!spend(cost))return;state.rockets.push({name,type,ready:state.day+t.days,payload:t.payload});log("Начата разработка аппарата «"+name+"».");render()}
+function launchMission(){if(!state.rockets.length){alert("Сначала разработайте хотя бы один носитель.");return}let target=document.getElementById("missionTarget").value,type=document.getElementById("missionType").value,t=missionTargets[target],mt=missionTypes[type],cost=t.cost+mt.cost;if(target==="Europa"&&!state.tech.includes("deep")){alert("Для экспедиции к Европе требуется технология дальней разведки.");return}let rocket=state.rockets.find(r=>r.ready<=state.day);if(!rocket){alert("Нет готового носителя. Дождитесь окончания разработки.");return}if(type==="rover"&&rocket.payload<3){alert("Для планетохода нужен носитель среднего или тяжёлого класса.");return}if(!spend(cost))return;state.rockets.splice(state.rockets.indexOf(rocket),1);let window=t.window||1,phase=state.day%window,wait=window===1?0:(phase<Math.min(25,window*.08)?0:window-phase);let launchDay=state.day+wait,duration=t.duration+(type==="rover"?12:0);state.missions.push({target,type,startDay:launchDay,finish:launchDay+duration,name:t.name+" · "+mt.name,reward:t.reward,science:t.science+mt.bonus,launchDay,transit:duration,rocket:rocket.name});log("Миссия «"+t.name+"» назначена. Старт: день "+launchDay+", перелёт: около "+duration+" суток.");render()}
+function buildStation(kind){let lab=kind==="lab",cost=lab?25:40;if(!spend(cost))return;state.stations.push({name:lab?"Исследовательская станция «Маяк»":"Орбитальная верфь «Горизонт»",kind});log("Введён в эксплуатацию объект: "+(lab?"станция «Маяк»":"верфь «Горизонт»")+".");render()}
+function buyResources(){if(!spend(2))return;state.resources.Металлы+=12;state.resources.Энергия+=8;state.resources.Топливо+=5;log("Проведено наземное исследование: склад пополнен.");render()}
+function sellScience(){if(state.science<20){alert("Нужно минимум 20 единиц научных данных.");return}state.science-=20;state.money+=3;log("20 единиц научных данных переданы партнёрам: бюджет +3 млн ₽.");render()}
+function colonize(id){let p=planets.find(x=>x.id===id);if(!p||id==="Earth"||state.colonies.includes(id))return;if(["Jupiter","Saturn","Uranus","Neptune","Triton","Pluto","Eris","Haumea","Makemake"].includes(id)&&!state.tech.includes("deep")){alert("Для столь удалённого объекта требуется технология дальней роботизированной разведки.");return}if(id==="Moon"&&!state.tech.includes("life")){alert("Сначала изучите замкнутые системы жизнеобеспечения.");return}if(state.science<p.need){alert("Недостаточно научных данных. Требуется "+p.need+" ед.");return}if(state.resources.Металлы<10||state.resources.Энергия<10){alert("Не хватает материалов или энергии. Пополните склад.");return}if(!spend(p.cost))return;state.science-=p.need;state.resources.Металлы-=10;state.resources.Энергия-=10;state.colonies.push(id);log("Основан исследовательский аванпост на объекте «"+p.name+"».");render()}
+function research(id){let t=techs.find(x=>x.id===id);if(state.tech.includes(id))return;if(state.science<t.cost){alert("Недостаточно научных данных.");return}state.science-=t.cost;state.tech.push(id);log("Открыта технология: "+t.name+".");render()}
+function nextDay(days=1){days=Math.max(1,Math.min(1000,Number(days)||1));for(let step=0;step<days;step++){state.day++;state.money+=2+state.stations.filter(s=>s.kind==="yard").length;state.science+=state.stations.filter(s=>s.kind==="lab").length*5;state.resources.Энергия+=state.tech.includes("power")?3:1;let done=state.missions.filter(m=>m.finish<=state.day);state.missions=state.missions.filter(m=>m.finish>state.day);done.forEach(m=>{state.money+=m.reward;state.science+=m.science+(state.tech.includes("navigation")?10:0);state.resources.Металлы+=4;log("Экспедиция «"+m.name+"» завершена. Получены данные и финансирование.")});}log("Время перемотано на "+days+" земн. суток.");render()}
+const worldData=[
+ {id:"Mercury",name:"Меркурий",desc:"Ближайшая к Солнцу каменистая планета.",a:.387,period:87.97,phase:2.4,size:7,color:"#b7a99a",mission:"Asteroid"},
+ {id:"Venus",name:"Венера",desc:"Плотная атмосфера и экстремальная температура поверхности.",a:.723,period:224.7,phase:5.1,size:10,color:"#d6b77c",mission:"Mars"},
+ {id:"Earth",name:"Земля",desc:"Домашняя планета и отправная точка всех экспедиций.",a:1,period:365.256,phase:1.2,size:12,color:"#4d9fe8",mission:"Moon"},
+ {id:"Moon",name:"Луна",desc:"Естественный спутник Земли; ближайшая цель пилотируемой экспедиции.",parent:"Earth",period:27.32,phase:.4,size:5,color:"#c5cbd0",mission:"Moon"},
+ {id:"Mars",name:"Марс",desc:"Холодная пустынная планета с тонкой атмосферой.",a:1.524,period:686.98,phase:3.3,size:9,color:"#c76a4b",mission:"Mars"},
+ {id:"Jupiter",name:"Юпитер",desc:"Газовый гигант с системой крупных ледяных спутников.",a:5.203,period:4332.6,phase:4.7,size:20,color:"#d3ae83",mission:"Europa"},
+ {id:"Saturn",name:"Сатурн",desc:"Газовый гигант с заметной системой колец.",a:9.537,period:10759,phase:2.1,size:17,color:"#d6c18c",mission:"Europa"},
+ {id:"Uranus",name:"Уран",desc:"Ледяной гигант с сильно наклонённой осью вращения.",a:19.19,period:30688.5,phase:5.8,size:13,color:"#8acacb",mission:"Europa"},
+ {id:"Neptune",name:"Нептун",desc:"Далёкий ледяной гигант.",a:30.07,period:60182,phase:.8,size:13,color:"#426fd1",mission:"Europa"}
+];
+const cabinData={basic:{name:"Базовый жилой модуль",cost:12,crew:2},extended:{name:"Расширенный жилой модуль",cost:22,crew:4}};
+const driveData={standard:{name:"Стандартный двигательный блок",cost:15,range:1},efficient:{name:"Экономичный двигательный блок",cost:20,range:2},advanced:{name:"Двигательный блок дальнего действия",cost:30,range:3}};
+const payloadData={compact:{name:"Компактный научный модуль",cost:5},laboratory:{name:"Научная лаборатория",cost:12},cargo:{name:"Грузовой модуль",cost:9}};
+const supportData={standard:{name:"Стандартная система жизнеобеспечения",cost:8,closed:false},closed:{name:"Система жизнеобеспечения замкнутого цикла",cost:18,closed:true}};
+const lunarStages=[
+ {name:"Автоматическая площадка",cost:18,science:10,metal:8,energy:6,desc:"Подготовка площадки и первичная инфраструктура."},
+ {name:"Энергетический и коммуникационный узел",cost:24,science:15,metal:10,energy:10,desc:"Энергоснабжение, связь и удалённый контроль."},
+ {name:"Жилой модуль",cost:35,science:25,metal:14,energy:12,desc:"Первый герметичный жилой комплекс."},
+ {name:"Научно-исследовательский комплекс",cost:42,science:35,metal:18,energy:16,desc:"Лаборатории и расширенная инфраструктура."}
+];
+function selectWorld(id){state.selectedWorld=id;const w=worldData.find(x=>x.id===id);document.getElementById("worldTitle").textContent=w.name;document.getElementById("worldInfo").textContent=w.desc;document.querySelectorAll(".world-dot").forEach(b=>b.classList.toggle("selected",b.dataset.world===id));}
+function renderSolar(){const stage=document.getElementById("solarStage");if(!stage)return;stage.querySelectorAll(".orbit,.world-dot").forEach(x=>x.remove());const box=stage.getBoundingClientRect(),scale=Math.max(1,Math.min(box.width*.44,box.height*.43)/Math.log1p(30.07));worldData.filter(w=>!w.parent).forEach(w=>{const r=scale*Math.log1p(w.a),o=document.createElement("div");o.className="orbit";o.style.width=(r*2)+"px";o.style.height=(r*1.1)+"px";stage.appendChild(o)});const positions={};worldData.filter(w=>!w.parent).forEach(w=>{const angle=w.phase+2*Math.PI*(state.day-1)/w.period,r=scale*Math.log1p(w.a);positions[w.id]={x:Math.cos(angle)*r,y:Math.sin(angle)*r*.55}});worldData.filter(w=>w.parent).forEach(w=>{const parent=positions[w.parent],a=w.phase+2*Math.PI*(state.day-1)/w.period;positions[w.id]={x:parent.x+Math.cos(a)*7,y:parent.y+Math.sin(a)*4}});worldData.forEach(w=>{const pos=positions[w.id]||{x:0,y:0},b=document.createElement("button");b.type="button";b.className="world-dot"+(state.selectedWorld===w.id?" selected":"");b.dataset.world=w.id;b.style.left="calc(50% + "+pos.x+"px)";b.style.top="calc(50% + "+pos.y+"px)";b.style.setProperty("--size",w.size+"px");b.style.setProperty("--planet",w.color);b.innerHTML='<i></i><span>'+w.name+'</span>';b.addEventListener("click",()=>selectWorld(w.id));stage.appendChild(b)});selectWorld(state.selectedWorld)}
+function useSelectedWorld(){const w=worldData.find(x=>x.id===state.selectedWorld);const target=document.getElementById("missionTarget");if(target){target.value=w.mission;updateInfo()}showPage("missions")}
+function shipCost(){return cabinData[document.getElementById("shipCabin").value].cost+driveData[document.getElementById("shipDrive").value].cost+payloadData[document.getElementById("shipPayload").value].cost+supportData[document.getElementById("shipSupport").value].cost}
+function updateShipSummary(){const c=cabinData[document.getElementById("shipCabin").value],d=driveData[document.getElementById("shipDrive").value],p=payloadData[document.getElementById("shipPayload").value],s=supportData[document.getElementById("shipSupport").value];document.getElementById("shipSummary").innerHTML='<b>Сводка конфигурации</b><div class="between"><span>Экипаж</span><b>'+c.crew+' чел.</b></div><div class="between"><span>Класс дальности</span><b>'+d.range+'/3</b></div><div class="between"><span>Научный/грузовой модуль</span><b>'+p.name+'</b></div><div class="between"><span>Жизнеобеспечение</span><b>'+(s.closed?"Замкнутый цикл":"Стандартное")+'</b></div><div class="between"><span>Стоимость сборки</span><b>'+shipCost()+' млн ₽</b></div>'}
+function assembleShip(){const cost=shipCost(),c=document.getElementById("shipCabin").value,d=document.getElementById("shipDrive").value,p=document.getElementById("shipPayload").value,s=document.getElementById("shipSupport").value,name=document.getElementById("shipName").value.trim()||"Корабль";if(!spend(cost))return;state.customShips.push({id:"ship"+Date.now(),name,cabin:c,drive:d,payload:p,support:s,ready:state.day+2,crew:cabinData[c].crew,range:driveData[d].range,closed:supportData[s].closed});log("Начата сборка корабля «"+name+"».");render()}
+function renderShips(){const list=document.getElementById("customShipList"),sel=document.getElementById("crewShip");if(!list||!sel)return;list.innerHTML=state.customShips.map(s=>'<div class="item"><div class="between"><b>'+s.name+'</b><span class="tag '+(s.ready<=state.day?"green":"amber")+'">'+(s.ready<=state.day?"Готов":"Готовность: день "+s.ready)+'</span></div><small>Экипаж: '+s.crew+' · дальность: '+s.range+'/3 · '+(s.closed?"Замкнутое жизнеобеспечение":"Стандартное жизнеобеспечение")+'</small></div>').join("")||'<div class="notice">Собранных кораблей пока нет.</div>';const old=sel.value;sel.innerHTML=state.customShips.map(s=>'<option value="'+s.id+'">'+s.name+' · '+(s.ready<=state.day?"готов":"день "+s.ready)+'</option>').join("")||'<option value="">Нет кораблей</option>';if(state.customShips.some(s=>s.id===old))sel.value=old}
+function launchCrewMission(){const id=document.getElementById("crewShip").value,s=state.customShips.find(x=>x.id===id),target=document.getElementById("crewTarget").value;if(!s){alert("Сначала соберите корабль.");return}if(s.ready>state.day){alert("Корабль ещё собирается. Он будет готов в день "+s.ready+".");return}if(!s.closed){alert("Для пилотируемой экспедиции нужна система жизнеобеспечения замкнутого цикла.");return}if(target==="Mars"&&s.range<3){alert("Для этой игровой миссии нужен двигательный блок дальнего действия.");return}if(s.crew<2){alert("Для этой миссии требуется экипаж минимум из двух человек.");return}const cost=target==="Moon"?16:38;if(!spend(cost))return;state.customShips=state.customShips.filter(x=>x.id!==id);const transit=target==="Moon"?3:210,window=target==="Moon"?1:780,phase=state.day%window,wait=window===1?0:(phase<60?0:window-phase),launchDay=state.day+wait;state.missions.push({target,type:"crew",startDay:launchDay,finish:launchDay+transit,name:"Пилотируемая экспедиция · "+target,reward:target==="Moon"?35:75,science:target==="Moon"?45:90,crew:true,launchDay,transit});log("Корабль «"+s.name+"» назначен на пилотируемую миссию к объекту "+target+". Расчётный перелёт: "+transit+" суток; стартовое окно: день "+launchDay+".");render()}
+function renderFlight(){const list=document.getElementById("flightList"),status=document.getElementById("flightStatus"),ship=document.getElementById("routeShip"),to=document.getElementById("routeTo");if(!list)return;const active=state.missions;if(!active.length){list.innerHTML='<div class="notice">Активных полётов нет. Запустите автоматическую или пилотируемую экспедицию.</div>';status.textContent="Активных полётов нет.";ship.style.left="18%";to.textContent="Ожидание запуска";return}list.innerHTML=active.map(m=>{const begin=m.launchDay||m.startDay,duration=Math.max(1,m.finish-begin),progress=state.day<begin?0:Math.max(0,Math.min(100,Math.round((state.day-begin)/duration*100)));return '<div class="item"><div class="between"><b>'+m.name+'</b><span class="tag amber">В полёте</span></div><div class="progress-track"><i style="width:'+progress+'%"></i></div><small>Прогресс: '+progress+'% · Прибытие: день '+m.finish+(m.crew?' · экипаж на борту':'')+'</small></div>'}).join("");const m=active[0],begin=m.launchDay||m.startDay,duration=Math.max(1,m.finish-begin),progress=state.day<begin?0:Math.max(0,Math.min(100,(state.day-begin)/duration*100));ship.style.left=(18+progress*.64)+"%";to.textContent=m.target;status.textContent="Контроль: "+m.name+(state.day<begin?" · ожидание окна запуска до дня "+begin:" · расчётное прибытие: день "+m.finish)}
+function buildLunarStage(){const n=state.lunarStage;if(n>=lunarStages.length){alert("Лунная база достигла максимальной комплектации в этой версии.");return}if(!state.colonies.includes("Moon")){alert("Сначала создайте лунный аванпост в разделе «Планеты».");return}if(!state.tech.includes("life")){alert("Сначала изучите замкнутые системы жизнеобеспечения.");return}const s=lunarStages[n];if(state.science<s.science){alert("Недостаточно научных данных: нужно "+s.science+" ед.");return}if(state.resources.Металлы<s.metal||state.resources.Энергия<s.energy){alert("Недостаточно ресурсов для этого этапа.");return}if(!spend(s.cost))return;state.science-=s.science;state.resources.Металлы-=s.metal;state.resources.Энергия-=s.energy;state.lunarStage++;log("Завершён этап лунной базы: "+s.name+".");render()}
+function renderLunar(){const o=document.getElementById("lunarOverview"),l=document.getElementById("lunarStages"),b=document.getElementById("lunarBuildBtn");if(!o||!l)return;const n=state.lunarStage;o.textContent=n===0?"База ещё не начата. Требуются лунный аванпост и технология жизнеобеспечения.":"Построено этапов: "+n+" из "+lunarStages.length+". Следующий объект: "+(lunarStages[n]?.name||"комплекс завершён")+".";l.innerHTML=lunarStages.map((s,i)=>'<div class="stage-row '+(i<n?"done":"")+'"><div><b>'+(i<n?"✓ ":"")+(i+1)+". "+s.name+'</b><div class="muted" style="font-size:11px">'+s.desc+'</div><small>Бюджет '+s.cost+' млн ₽ · данные '+s.science+' · металл '+s.metal+' · энергия '+s.energy+'</small></div><span class="tag '+(i<n?"green":"amber")+'">'+(i<n?"Готово":i===n?"Следующий":"Ожидание")+'</span></div>').join("");b.textContent=n>=lunarStages.length?"База полностью построена":n===0?"Начать первый этап":"Построить следующий этап";b.disabled=n>=lunarStages.length}
+function renderExpansion(){renderSolar();renderShips();renderFlight();renderLunar()}
+function render(){document.getElementById("moneyTop").textContent=fmt(state.money)+" млн ₽";document.getElementById("scienceTop").textContent=fmt(state.science)+" ед.";document.getElementById("dayTop").textContent=state.day;document.getElementById("dateLabel").textContent=new Date(Date.UTC(2026,0,1)+(state.day-1)*86400000).toLocaleDateString("ru-RU",{day:"2-digit",month:"short",year:"numeric"})+" · день "+state.day;document.getElementById("moneyKpi").textContent=fmt(state.money);document.getElementById("scienceKpi").textContent=fmt(state.science);let infra=state.stations.length+state.colonies.length;document.getElementById("infraKpi").textContent=infra;document.getElementById("budgetBar").style.width=Math.min(100,state.money)+"%";document.getElementById("scienceBar").style.width=Math.min(100,state.science)+"%";document.getElementById("infraBar").style.width=Math.min(100,infra*12)+"%";document.getElementById("rocketCount").textContent=state.rockets.length;document.getElementById("missionCount").textContent=state.missions.filter(m=>m.finish<=state.day).length;document.getElementById("colonyCount").textContent=state.colonies.length;document.getElementById("stationCount").textContent=state.stations.length;document.getElementById("scienceAvailable").textContent=state.science;document.getElementById("projectCount").textContent=(state.rockets.length+state.missions.length)+" проектов";
+let projects=[...state.rockets.map(r=>({name:r.name,desc:"Разработка · готовность в день "+r.ready})),...state.missions.map(m=>({name:m.name,desc:(state.day<(m.launchDay||m.startDay)?"Ожидание окна запуска":"В полёте")+" · прибытие в день "+m.finish}))];document.getElementById("activeProjects").innerHTML=projects.length?projects.map(p=>`<div class="item"><div class="item-title">${p.name}</div><small>${p.desc}</small></div>`).join(""):'<div class="notice">Активных проектов пока нет. Откройте космодром или центр экспедиций.</div>';
+document.getElementById("rocketList").innerHTML=state.rockets.map(r=>`<div class="item between"><div><b>${r.name}</b><br><small>${rocketTypes[r.type].name} · полезная нагрузка ${r.payload} усл. ед.</small></div><span class="tag ${r.ready<=state.day?'green':'amber'}">${r.ready<=state.day?'Готов':'День '+r.ready}</span></div>`).join("")||'<div class="notice">Аппаратов пока нет.</div>';
+document.getElementById("missionList").innerHTML=state.missions.map(m=>`<div class="item between"><div><b>${m.name}</b><br><small>Старт: день ${m.launchDay||m.startDay} · прибытие: день ${m.finish} · перелёт: ${m.transit||m.finish-m.startDay} суток</small></div><span class="tag amber">${state.day<(m.launchDay||m.startDay)?"Ожидание окна":"В полёте"}</span></div>`).join("")||'<div class="notice">Нет активных экспедиций.</div>';
+document.getElementById("stationList").innerHTML=state.stations.map(s=>`<div class="item"><b>${s.name}</b><br><small>${s.kind==="lab"?"Научные данные +5 в день":"Ежедневный бюджет +1 млн ₽"}</small></div>`).join("")||'<div class="notice">Орбитальных объектов пока нет.</div>';
+document.getElementById("resourceList").innerHTML=Object.entries(state.resources).map(([k,v])=>`<div class="between item"><span>${k}</span><b>${fmt(v)} ед.</b></div>`).join("");
+const catalog=document.getElementById("planetCatalog");if(catalog){const groups=[{id:"planets",title:"Планеты"},{id:"moons",title:"Естественные спутники"},{id:"dwarfs",title:"Карликовые планеты"}];catalog.innerHTML=groups.map(g=>'<section class="catalog-group"><h2>'+g.title+'</h2><div class="catalog-grid">'+planets.filter(p=>p.group===g.id).map(p=>'<article class="world-card"><div class="orb" style="background:'+p.color+'"></div><strong>'+p.name+'</strong><span class="kind">'+p.type+'</span><p class="muted" style="font-size:11px;min-height:46px">'+p.desc+'</p><div class="world-facts"><span>Расстояние<b>'+p.distance+'</b></span><span>Гравитация<b>'+p.gravity+'</b></span><span>Температура<b>'+p.temp+'</b></span><span>Сутки<b>'+p.day+'</b></span><span style="grid-column:1/-1">Орбитальный период<b>'+p.year+'</b></span></div>'+(p.id==="Earth"?'<span class="tag green">Домашняя планета</span>':state.colonies.includes(p.id)?'<span class="tag green">Аванпост создан</span>':'<button class="btn secondary" style="width:100%;margin-top:10px" onclick="colonize(&quot;'+p.id+'&quot;)">Проект аванпоста · '+p.cost+' млн ₽</button>')+'</article>').join('')+'</div></section>').join('')+'<p class="muted" style="font-size:10px">* Значения сильно меняются в зависимости от места и времени; для некоторых тел указана характерная оценка.</p>';}
+document.getElementById("techList").innerHTML=techs.map(t=>`<div class="item between"><div style="max-width:75%"><b>${t.name}</b><br><small>${t.desc}</small></div>${state.tech.includes(t.id)?'<span class="tag green">Изучено</span>':`<button class="btn secondary" onclick="research('${t.id}')">Исследовать · ${t.cost}</button>`}</div>`).join("");
+renderLog();updateInfo();renderExpansion();scheduleSave()}
+function updateInfo(){let t=rocketTypes[document.getElementById("rocketType").value];document.getElementById("rocketInfo").innerHTML=`<b>${t.name}</b><p class="muted">${t.desc}</p><div class="between"><span>Стоимость разработки</span><b>${t.cost} млн ₽</b></div><div class="between"><span>Срок</span><b>${t.days} игровых дня</b></div>`;let target=missionTargets[document.getElementById("missionTarget").value],type=missionTypes[document.getElementById("missionType").value];document.getElementById("missionInfo").innerHTML=`<b>${target.name} · ${type.name}</b><p class="muted">Перелёт: около ${target.duration+(type.name==="Планетоход"?12:0)} земных суток. Межпланетные окна запуска повторяются с периодом порядка ${target.window} суток (упрощённая игровая модель).</p><div class="between"><span>Стоимость</span><b>${target.cost+type.cost} млн ₽</b></div><div class="between"><span>Научные данные</span><b>${target.science+type.bonus} ед.</b></div>`}
+document.getElementById("rocketType").addEventListener("change",updateInfo);
+["shipCabin","shipDrive","shipPayload","shipSupport"].forEach(id=>document.getElementById(id).addEventListener("change",updateShipSummary));document.getElementById("missionTarget").addEventListener("change",updateInfo);document.getElementById("missionType").addEventListener("change",updateInfo);
+let ambientCtx=null,ambientNodes=[],audioEnabled=false,ambientTimer=null;
+function startAmbient(){if(!window.AudioContext&&!window.webkitAudioContext)return;const AC=window.AudioContext||window.webkitAudioContext;ambientCtx=ambientCtx||new AC();ambientCtx.resume();const master=ambientCtx.createGain();master.gain.value=.035;master.connect(ambientCtx.destination);[55,82.41,110,164.81].forEach((f,i)=>{const o=ambientCtx.createOscillator(),g=ambientCtx.createGain();o.type=i%2?"sine":"triangle";o.frequency.value=f;g.gain.value=i===0?.34:.12;o.connect(g);g.connect(master);o.start();ambientNodes.push(o,g)});audioEnabled=true;document.getElementById("audioBtn").innerHTML="♫ <span>Музыка: вкл.</span>";}
+function stopAmbient(){ambientNodes.forEach(n=>{try{if(n.stop)n.stop();n.disconnect()}catch(e){}});ambientNodes=[];audioEnabled=false;document.getElementById("audioBtn").innerHTML="♫ <span>Музыка: выкл.</span>";}
+function toggleAudio(){if(audioEnabled)stopAmbient();else startAmbient()}
+async function toggleFullscreen(){
+ const root=document.documentElement;
+ try{
+  if(document.fullscreenElement){
+   await document.exitFullscreen();
+  }else{
+   const request=root.requestFullscreen || document.body.requestFullscreen;
+   if(!request){
+    alert("Этот просмотрщик не поддерживает полноэкранный режим. Открой игру в Chrome или другом браузере.");
+    return;
+   }
+   await request.call(root);
+  }
+ }catch(error){
+  alert("Браузер не разрешил полноэкранный режим. Открой HTML-файл напрямую в браузере и попробуй ещё раз.");
+ }
+ updateFullscreenButton();
+}
+function updateFullscreenButton(){
+ const b=document.getElementById("fullscreenBtn");
+ if(!b)return;
+ const active=!!document.fullscreenElement;
+ b.innerHTML=active?"⛶ <span>Выйти из полного экрана</span>":"⛶ <span>На весь экран</span>";
+}
+document.addEventListener("fullscreenchange",updateFullscreenButton);
+loadLocal();render();updateInfo();updateShipSummary();log("ORBITAL FRONTIER 0.5.3 загружена. Модель времени: 1 сутки = 1 игровой день.");log("Каталог содержит реальные небесные тела и округлённые астрономические параметры.");refreshCloudSession();
+</script>
+</body></html>
